@@ -1,4 +1,4 @@
-# 💧 AquaFill
+#  AquaFill
 
 **Campus Water Dispenser Monitoring & Refill Dispatch for CIT-U**
 
@@ -8,7 +8,7 @@ Built with **Django** and **Supabase (PostgreSQL)**.
 
 ---
 
-## 🔑 Admin login
+##  Admin login
 
 | Username | Password |
 |---|---|
@@ -18,11 +18,11 @@ Built with **Django** and **Supabase (PostgreSQL)**.
 - The `admin` account is the only one that can open the Admin Portal.
 - `python manage.py seed_aquafill` creates this account and resets its password to `admin12345`.
 
-> ⚠️ This is a demo password for school use. Change it before putting AquaFill online.
+>  This is a demo password for school use. Change it before putting AquaFill online.
 
 ---
 
-## ❓ Why CIT-U needs this
+##  Why CIT-U needs this
 
 - Students climb to a dispenser only to find it **empty or warm**.
 - Nobody knows **which dispensers are working right now**.
@@ -32,7 +32,7 @@ Built with **Django** and **Supabase (PostgreSQL)**.
 
 ---
 
-## ✨ Features
+##  Features
 
 | Feature | What it does |
 |---|---|
@@ -54,7 +54,7 @@ Built with **Django** and **Supabase (PostgreSQL)**.
 
 ---
 
-## 🛠️ Tech stack
+##  Tech stack
 
 - **Python 3.12** and **Django**: the web framework
 - **Supabase**: hosted **PostgreSQL** database (the only database; there is no local fallback)
@@ -64,7 +64,7 @@ Built with **Django** and **Supabase (PostgreSQL)**.
 
 ---
 
-## 🗂️ Project structure
+##  Project structure
 
 Each feature is its own Django app ("vertical slices"):
 
@@ -92,7 +92,7 @@ aquafill_project/
 
 ---
 
-## 🗄️ Database (Supabase PostgreSQL)
+##  Database (Supabase PostgreSQL)
 
 | Table | What it stores |
 |---|---|
