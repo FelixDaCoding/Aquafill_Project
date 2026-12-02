@@ -5,7 +5,7 @@ from authentication.models import Profile
 
 
 class Command(BaseCommand):
-    help = 'Checks and verifies active database connection (Supabase PostgreSQL vs SQLite)'
+    help = 'Checks and verifies the Supabase PostgreSQL database connection'
 
     def handle(self, *args, **options):
         self.stdout.write(self.style.NOTICE('Checking database connectivity...'))

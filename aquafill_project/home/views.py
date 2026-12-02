@@ -126,10 +126,12 @@ def report_station_view(request):
 def refill_station_action(request, station_id):
     """Quick facility staff action to mark station refilled (restricted to admin & staff)."""
     profile = getattr(request.user, 'profile', None)
+    is_facility_staff = bool(profile and profile.role == profile.Role.FACILITY_STAFF)
     is_staff_or_admin = (
         request.user.username == 'admin' or
         request.user.is_superuser or
-        request.user.is_staff
+        request.user.is_staff or
+        is_facility_staff
     )
     if not is_staff_or_admin:
         messages.error(request, 'Access restricted: Only administrators and facility staff can execute refills.')

@@ -69,26 +69,33 @@ WSGI_APPLICATION = 'aquafill_project.wsgi.application'
 ASGI_APPLICATION = 'aquafill_project.asgi.application'
 
 # ==============================================================================
-# Database Configuration (Supabase PostgreSQL with fallback to SQLite)
+# Database Configuration (Supabase PostgreSQL only)
 # ==============================================================================
+# The connection string lives ONLY in the .env file (DATABASE_URL=...).
+# There is deliberately no local/SQLite fallback: if DATABASE_URL is missing,
+# Django refuses to start instead of silently using another database.
+# Tests also run on Supabase (Django creates a temporary "test_postgres"
+# database there and drops it when the tests finish).
 DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
 
-if DATABASE_URL:
-    DATABASES = {
-        'default': dj_database_url.config(
-            default=DATABASE_URL,
-            conn_max_age=600,
-            ssl_require=True,
-        )
-    }
-else:
-    # Graceful fallback to SQLite when DATABASE_URL is not set
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-        }
-    }
+if not DATABASE_URL:
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured(
+        'DATABASE_URL is not set. Add your Supabase connection string to the .env file '
+        'next to manage.py (see .env.example).'
+    )
+
+DATABASES = {
+    'default': dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=600,
+        ssl_require=True,
+    )
+}
+
+if 'postgresql' not in DATABASES['default']['ENGINE']:
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured('DATABASE_URL must point to your Supabase PostgreSQL database.')
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [

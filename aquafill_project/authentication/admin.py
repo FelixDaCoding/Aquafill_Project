@@ -30,6 +30,15 @@ admin.site.unregister(User)
 @admin.register(User)
 class AquaFillUserAdmin(BaseUserAdmin):
     inlines = (ProfileInline, UserProfileInline)
+
+    def get_inline_instances(self, request, obj=None):
+        # On "Add user" the post_save signals already create the hydration
+        # profile and settings rows. Showing the inlines there too makes the
+        # admin insert a second row and Supabase raises an IntegrityError.
+        # So only show them when editing an existing user.
+        if obj is None:
+            return []
+        return super().get_inline_instances(request, obj)
     list_display = (
         'username',
         'email',
