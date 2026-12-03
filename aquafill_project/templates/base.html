@@ -586,7 +586,7 @@
 
             <!-- Center: Navigation Links -->
             <nav class="af-nav-links" aria-label="Primary Campus Navigation">
-                <a href="{% url 'home:home' %}" class="af-nav-link {% if request.resolver_match.app_name == 'home' %}active{% endif %}">
+                <a href="{% url 'home:home' %}" class="af-nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
                     Live Directory
                 </a>
                 <a href="{% url 'home:home' %}#building-coverage" class="af-nav-link">
@@ -594,6 +594,12 @@
                 </a>
                 <a href="{% url 'home:home' %}#janitorial-logs" class="af-nav-link">
                     Janitorial Logs
+                </a>
+                <a href="{% url 'home:join_reports' %}" class="af-nav-link {% if request.resolver_match.url_name == 'join_reports' %}active{% endif %}">
+                    SQL JOIN
+                </a>
+                <a href="{% url 'home:subquery_stations' %}" class="af-nav-link {% if request.resolver_match.url_name == 'subquery_stations' %}active{% endif %}">
+                    Subquery
                 </a>
                 <a href="{% url 'user_profile:profile' %}" class="af-nav-link {% if request.resolver_match.app_name == 'user_profile' %}active{% endif %}">
                     My Profile
@@ -644,7 +650,9 @@
     <!-- Mobile Navigation Drawer -->
     <div id="base-mobile-drawer" class="af-mobile-drawer">
         <div style="display: flex; flex-direction: column; gap: 8px;">
-            <a href="{% url 'home:home' %}" class="af-nav-link {% if request.resolver_match.app_name == 'home' %}active{% endif %}">Live Dispenser Directory</a>
+            <a href="{% url 'home:home' %}" class="af-nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Live Dispenser Directory</a>
+            <a href="{% url 'home:join_reports' %}" class="af-nav-link">SQL JOIN – Station Reports</a>
+            <a href="{% url 'home:subquery_stations' %}" class="af-nav-link">Subquery – Stations with Reports</a>
             <a href="{% url 'user_profile:profile' %}" class="af-nav-link {% if request.resolver_match.app_name == 'user_profile' %}active{% endif %}">My Hydration Profile ({{ user.username }})</a>
             <a href="{% url 'user_settings:settings' %}" class="af-nav-link {% if request.resolver_match.app_name == 'user_settings' %}active{% endif %}">System &amp; Alert Settings</a>
             {% if user.is_staff or user.username == 'admin' %}

@@ -231,3 +231,27 @@ class AdminAndSeedTests(TestCase):
         # editing the user afterwards still shows the profile boxes
         resp = self.client.get(f'/admin/auth/user/{user.id}/change/')
         self.assertContains(resp, 'Hydration Telemetry Profile')
+
+
+class SqlDemoPageTests(TestCase):
+    def setUp(self):
+        self.user = make_user('erin')
+        self.reported = make_station(name='Reported Station')
+        self.quiet = make_station(name='Quiet Station')
+        RefillReport.objects.create(station=self.reported, reported_by=self.user,
+                                    issue_type=RefillReport.IssueType.EMPTY)
+        self.client.login(username='erin', password=PASSWORD)
+
+    def test_join_page_shows_report_with_station_and_reporter(self):
+        resp = self.client.get(reverse('home:join_reports'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Reported Station')
+        self.assertContains(resp, 'erin')
+        self.assertIn('INNER JOIN', resp.context['sql_generated'])
+
+    def test_subquery_page_splits_stations(self):
+        resp = self.client.get(reverse('home:subquery_stations'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual([s.name for s in resp.context['stations_with_reports']], ['Reported Station'])
+        self.assertIn('Quiet Station', [s.name for s in resp.context['stations_without_reports']])
+        self.assertIn('IN (SELECT', resp.context['sql_generated'].upper().replace('  ', ' '))

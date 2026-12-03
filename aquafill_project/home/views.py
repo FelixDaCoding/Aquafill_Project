@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Subquery
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
@@ -147,3 +148,89 @@ def refill_station_action(request, station_id):
     except WaterStation.DoesNotExist:
         messages.error(request, 'Station not found.')
     return redirect('home:home')
+
+
+# ==============================================================================
+# IMPLEMENTATION 1 – SQL JOIN
+# Retrieves RefillReports together with their related WaterStation and reporter
+# (User) using Django ORM select_related() which generates an INNER JOIN SQL.
+# Tables joined: home_refillreport ⟶ home_waterstation ⟶ auth_user
+# ==============================================================================
+
+@login_required(login_url='/login/')
+def join_reports_view(request):
+    """
+    JOIN Implementation:
+    Display all maintenance/refill reports with related station name and
+    reporter username in a single query using SELECT_RELATED (JOIN).
+
+    SQL equivalent:
+        SELECT rr.*, ws.name AS station_name, au.username AS reporter
+        FROM home_refillreport rr
+        INNER JOIN home_waterstation ws ON rr.station_id = ws.id
+        INNER JOIN auth_user au         ON rr.reported_by_id = au.id
+        ORDER BY rr.created_at DESC;
+    """
+    # Django ORM JOIN – select_related traverses the ForeignKey relationships
+    reports = RefillReport.objects.select_related('station', 'reported_by').order_by('-created_at')
+
+    # Capture the raw SQL Django generates so it can be displayed on the page
+    sql_generated = str(reports.query)
+
+    context = {
+        'reports': reports,
+        'sql_generated': sql_generated,
+        'page_title': 'Station Reports (JOIN)',
+        'join_tables': 'home_refillreport  ⟶  home_waterstation  ⟶  auth_user',
+    }
+    return render(request, 'home/join_reports.html', context)
+
+
+# ==============================================================================
+# IMPLEMENTATION 2 – SQL SUBQUERY
+# Retrieves only WaterStations that have at least one RefillReport filed.
+# Inner query: SELECT DISTINCT station_id FROM home_refillreport
+# Outer query: SELECT * FROM home_waterstation WHERE id IN (inner query)
+# ==============================================================================
+
+@login_required(login_url='/login/')
+def subquery_stations_view(request):
+    """
+    SUBQUERY Implementation:
+    Display only the water stations that have at least one report submitted,
+    using Django ORM Subquery() which generates a nested SELECT SQL.
+
+    SQL equivalent:
+        SELECT *
+        FROM home_waterstation
+        WHERE id IN (
+            SELECT station_id
+            FROM home_refillreport
+        )
+        ORDER BY building, name;
+    """
+    # Inner query – returns station IDs that have at least one report
+    reported_station_ids = RefillReport.objects.values('station_id')
+
+    # Outer query – filter WaterStation by the inner query result
+    stations_with_reports = WaterStation.objects.filter(
+        id__in=Subquery(reported_station_ids)
+    ).order_by('building', 'name')
+
+    # Capture raw SQL for display
+    sql_generated = str(stations_with_reports.query)
+
+    # Also get stations WITHOUT any reports for contrast
+    stations_without_reports = WaterStation.objects.exclude(
+        id__in=Subquery(reported_station_ids)
+    ).order_by('building', 'name')
+
+    context = {
+        'stations_with_reports': stations_with_reports,
+        'stations_without_reports': stations_without_reports,
+        'sql_generated': sql_generated,
+        'page_title': 'Stations with Reports (SUBQUERY)',
+        'inner_query': 'SELECT station_id FROM home_refillreport',
+        'outer_query': 'SELECT * FROM home_waterstation WHERE id IN (inner query)',
+    }
+    return render(request, 'home/subquery_stations.html', context)
